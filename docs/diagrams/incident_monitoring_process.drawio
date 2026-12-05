@@ -1,0 +1,126 @@
+<mxfile host="app.diagrams.net" modified="2026-12-05T18:45:00.000Z" agent="NetPulse-Generator" version="24.7.17" type="device">
+  <diagram id="bpmn-incident-flow" name="Процес моніторингу та обробки інцидентів">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Pool 1: Система NetPulse Monitor -->
+        <mxCell id="pool1" value="Система NetPulse Monitor" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=0;startSize=30;horizontalStack=0;fillColor=#dae8fc;strokeColor=#1f4e79;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1500" height="380" as="geometry" />
+        </mxCell>
+        <!-- Lane 1.1: Планувальник опитування -->
+        <mxCell id="lane1_1" value="Планувальник опитування" style="swimlane;startSize=30;horizontal=0;fillColor=#f5f8fc;strokeColor=#1f4e79;" vertex="1" parent="pool1">
+          <mxGeometry x="30" y="0" width="1470" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_start_sys" value="Таймер опитування (кожні 60 с)" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=standard;symbol=timer;" vertex="1" parent="lane1_1">
+          <mxGeometry x="60" y="65" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_poll" value="Опитати мережевий вузол (Service Task)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_1">
+          <mxGeometry x="150" y="55" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_ok" value="Пороги SLA в нормі?" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;verticalAlign=top;gwType=exclusive;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane1_1">
+          <mxGeometry x="340" y="60" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t_log_ok" value="Оновити статус ONLINE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_1">
+          <mxGeometry x="460" y="20" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_end_ok" value="Моніторинг завершено (норма)" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=end;symbol=general;strokeWidth=3;" vertex="1" parent="lane1_1">
+          <mxGeometry x="650" y="25" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_retry" value="Очікування 10 с (повторна перевірка)" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=catching;symbol=timer;" vertex="1" parent="lane1_1">
+          <mxGeometry x="460" y="105" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 1.2: Сервіс обробки інцидентів -->
+        <mxCell id="lane1_2" value="Сервіс обробки інцидентів" style="swimlane;startSize=30;horizontal=0;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="pool1">
+          <mxGeometry x="30" y="170" width="1470" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="t_create_inc" value="Зареєструвати інцидент та обчислити severity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_2">
+          <mxGeometry x="530" y="70" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_and_split" value="AND" style="shape=mxgraph.bpmn.gateway2;html=1;gwType=parallel;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane1_2">
+          <mxGeometry x="720" y="75" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t_audit" value="Записати подію в журнал аудиту" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_2">
+          <mxGeometry x="820" y="20" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="t_send_alert" value="Надіслати сповіщення черговому (Send Task)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_2">
+          <mxGeometry x="820" y="115" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_and_join" value="AND" style="shape=mxgraph.bpmn.gateway2;html=1;gwType=parallel;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane1_2">
+          <mxGeometry x="1010" y="75" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t_close_inc" value="Закрити інцидент та оновити SLA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f4e79;" vertex="1" parent="lane1_2">
+          <mxGeometry x="1150" y="70" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_end_sys" value="Інцидент оброблено" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=end;symbol=general;strokeWidth=3;" vertex="1" parent="lane1_2">
+          <mxGeometry x="1350" y="80" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Pool 2: Персонал ІТ-відділу -->
+        <mxCell id="pool2" value="Персонал ІТ-відділу" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=0;startSize=30;horizontalStack=0;fillColor=#e2efda;strokeColor=#385723;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="470" width="1500" height="320" as="geometry" />
+        </mxCell>
+        <!-- Lane 2.1: Черговий інженер -->
+        <mxCell id="lane2_1" value="Черговий інженер" style="swimlane;startSize=30;horizontal=0;fillColor=#f7fbf4;strokeColor=#385723;" vertex="1" parent="pool2">
+          <mxGeometry x="30" y="0" width="1470" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_start_eng" value="Отримано сповіщення про інцидент" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=standard;symbol=message;" vertex="1" parent="lane2_1">
+          <mxGeometry x="860" y="55" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_diag" value="Провести діагностику вузла (User Task)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#385723;" vertex="1" parent="lane2_1">
+          <mxGeometry x="950" y="45" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_fixed" value="Проблему усунуто?" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;verticalAlign=top;gwType=exclusive;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane2_1">
+          <mxGeometry x="1130" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="t_report" value="Підтвердити відновлення у системі" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#385723;" vertex="1" parent="lane2_1">
+          <mxGeometry x="1230" y="45" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_end_eng" value="Роботу завершено" style="shape=mxgraph.bpmn.shape;html=1;verticalLabelPosition=bottom;verticalAlign=top;outline=end;symbol=general;strokeWidth=3;" vertex="1" parent="lane2_1">
+          <mxGeometry x="1400" y="55" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 2.2: Мережевий адміністратор -->
+        <mxCell id="lane2_2" value="Мережевий адміністратор" style="swimlane;startSize=30;horizontal=0;fillColor=#ffffff;strokeColor=#385723;" vertex="1" parent="pool2">
+          <mxGeometry x="30" y="160" width="1470" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_escalate" value="Усунути аварію на маршрутизаторі/сервері" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#385723;" vertex="1" parent="lane2_2">
+          <mxGeometry x="1100" y="50" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_merge_eng" value="XOR" style="shape=mxgraph.bpmn.gateway2;html=1;gwType=exclusive;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane2_2">
+          <mxGeometry x="1290" y="55" width="40" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Sequence Flows inside Pool 1 -->
+        <mxCell id="sf1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="ev_start_sys" target="t_poll"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_poll" target="gw_ok"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf3" value="[Так]" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="gw_ok" target="t_log_ok"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_log_ok" target="ev_end_ok"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf5" value="[Ні — поріг перевищено]" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="gw_ok" target="ev_retry"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="ev_retry" target="t_create_inc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_create_inc" target="gw_and_split"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="gw_and_split" target="t_audit"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf9" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="gw_and_split" target="t_send_alert"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf10" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_audit" target="gw_and_join"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf11" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_send_alert" target="gw_and_join"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf12" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="gw_and_join" target="t_close_inc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf13" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool1" source="t_close_inc" target="ev_end_sys"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Sequence Flows inside Pool 2 -->
+        <mxCell id="sf14" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="ev_start_eng" target="t_diag"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf15" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="t_diag" target="gw_fixed"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf16" value="[Так]" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="gw_fixed" target="t_report"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf17" value="[Ні — ескалація]" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="gw_fixed" target="t_escalate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf18" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="t_escalate" target="gw_merge_eng"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf19" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="gw_merge_eng" target="t_report"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sf20" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;" edge="1" parent="pool2" source="t_report" target="ev_end_eng"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Message Flows between Pools -->
+        <mxCell id="mf1" value="Сповіщення про інцидент" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;" edge="1" parent="1" source="t_send_alert" target="ev_start_eng"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="mf2" value="Статус: відновлено" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;" edge="1" parent="1" source="t_report" target="t_close_inc"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
