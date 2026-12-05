@@ -35,11 +35,15 @@ class IncidentService:
         return incident
 
     def resolve_incident(self, incident_id: str, resolution_note: str) -> Incident:
+        if not isinstance(resolution_note, str) or not resolution_note.strip():
+            raise ValueError("Resolution note must be a non-empty string")
         incident = self._find_by_id(incident_id)
+        if incident.status == IncidentStatus.RESOLVED:
+            raise ValueError("Incident is already resolved")
         incident.status = IncidentStatus.RESOLVED
-        incident.resolution_note = resolution_note
+        incident.resolution_note = resolution_note.strip()
         incident.resolved_at = datetime.now(timezone.utc)
-        self.audit_log.append(f"RESOLVED {incident_id}: {resolution_note}")
+        self.audit_log.append(f"RESOLVED {incident_id}: {incident.resolution_note}")
         return incident
 
     def list_open_incidents(self) -> List[Incident]:
