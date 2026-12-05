@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+
+actor "Мережевий адміністратор" as Admin
+actor "Черговий інженер" as Engineer
+actor "Керівник лабораторії" as Manager
+actor "Планувальник опитування" as Scheduler
+
+rectangle "Система NetPulse Monitor" {
+  usecase "Увійти в систему" as UC_Login
+  usecase "Додати та налаштувати вузол" as UC1
+  usecase "Налаштувати пороги SLA та алертів" as UC2
+  usecase "Виконати періодичне опитування вузла" as UC3
+  usecase "Перевірити перевищення порогів" as UC4
+  usecase "Створити інцидент та надіслати сповіщення" as UC5
+  usecase "Зафіксувати подію в журналі аудиту" as UC6
+  usecase "Обробити та закрити інцидент" as UC7
+  usecase "Ескалювати критичний інцидент" as UC8
+  usecase "Переглянути дашборд стану мережі" as UC9
+  usecase "Сформувати SLA-звіт доступності" as UC10
+  usecase "Експортувати SLA-звіт у CSV" as UC11
+}
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC7
+Admin --> UC9
+
+Engineer --> UC7
+Engineer --> UC9
+
+Manager --> UC9
+Manager --> UC10
+
+Scheduler --> UC3
+
+UC1 ..> UC_Login : <<include>>
+UC2 ..> UC_Login : <<include>>
+UC7 ..> UC_Login : <<include>>
+UC10 ..> UC_Login : <<include>>
+
+UC3 ..> UC4 : <<include>>
+UC4 ..> UC5 : <<extend>>
+UC5 ..> UC6 : <<include>>
+UC8 ..> UC7 : <<extend>>
+UC11 ..> UC10 : <<extend>>
+@enduml

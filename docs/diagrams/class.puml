@@ -1,0 +1,103 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum NodeStatus {
+  ONLINE
+  DEGRADED
+  OFFLINE
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  ESCALATED
+}
+
+enum UserRole {
+  ADMIN
+  ENGINEER
+  MANAGER
+}
+
+class User {
+  - user_id : str
+  - full_name : str
+  - email : str
+  - role : UserRole
+  + can_manage_nodes() : bool
+  + can_resolve_incidents() : bool
+}
+
+class AlertRule {
+  - rule_id : str
+  - max_latency_ms : float
+  - max_packet_loss_pct : float
+  - consecutive_failures : int
+  + is_breached(latency_ms : float, loss_pct : float) : bool
+}
+
+class NetworkNode {
+  - node_id : str
+  - hostname : str
+  - ip_address : str
+  - port : int
+  - status : NodeStatus
+  - failure_streak : int
+  + update_status(new_status : NodeStatus) : void
+  + reset_failures() : void
+}
+
+class HealthCheckResult {
+  - check_id : str
+  - latency_ms : float
+  - packet_loss_pct : float
+  - is_reachable : bool
+  - checked_at : datetime
+  + is_healthy(rule : AlertRule) : bool
+}
+
+class Incident {
+  - incident_id : str
+  - title : str
+  - severity : IncidentSeverity
+  - status : IncidentStatus
+  - created_at : datetime
+  - resolved_at : datetime
+  + acknowledge(engineer : User) : void
+  + resolve(resolution_note : str) : void
+  + escalate() : void
+}
+
+interface AlertDispatcher {
+  + send_alert(incident : Incident, recipient : str) : bool
+}
+
+class WebhookAlertDispatcher {
+  - webhook_url : str
+  + send_alert(incident : Incident, recipient : str) : bool
+}
+
+class HealthMonitorService {
+  - dispatcher : AlertDispatcher
+  + evaluate_node(node : NetworkNode, result : HealthCheckResult) : Incident
+  + calculate_severity(latency_ms : float, loss_pct : float) : IncidentSeverity
+}
+
+NetworkNode "1" --> "1" AlertRule : uses >
+NetworkNode "1" *-- "0..*" HealthCheckResult : records >
+NetworkNode "1" o-- "0..*" Incident : has >
+User "1" --> "0..*" Incident : handles >
+WebhookAlertDispatcher ..|> AlertDispatcher
+HealthMonitorService ..> AlertDispatcher : notifies via >
+HealthMonitorService ..> NetworkNode : monitors >
+HealthMonitorService ..> Incident : creates >
+
+@enduml

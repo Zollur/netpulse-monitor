@@ -1,0 +1,54 @@
+@startuml
+actor "Планувальник опитування" as Scheduler
+participant "HealthMonitorService" as Monitor
+participant "NodeRepository" as Repo
+participant "IncidentService" as IncSvc
+participant "AlertDispatcher" as Alert
+database "База даних" as DB
+
+Scheduler -> Monitor : check_node(node_id, check_result)
+activate Monitor
+
+Monitor -> Repo : get_node_with_rule(node_id)
+activate Repo
+Repo -> DB : SELECT node, alert_rule WHERE id = node_id
+DB --> Repo : NetworkNode + AlertRule
+Repo --> Monitor : node, rule
+deactivate Repo
+
+Monitor -> Monitor : evaluate_thresholds(check_result, rule)
+
+alt Вузол у нормі (latency <= threshold & reachable)
+    Monitor -> Repo : save_check_and_status(node_id, ONLINE)
+    activate Repo
+    Repo -> DB : INSERT check_result; UPDATE status=ONLINE
+    DB --> Repo : OK
+    Repo --> Monitor : updated_node
+    deactivate Repo
+    Monitor --> Scheduler : CheckResponse(status=ONLINE, incident=None)
+else Порушення порогів SLA або вузол недоступний
+    Monitor -> Repo : save_check_and_status(node_id, DEGRADED/OFFLINE)
+    activate Repo
+    Repo -> DB : INSERT check_result; UPDATE status & failure_streak
+    DB --> Repo : updated_node
+    deactivate Repo
+
+    Monitor -> IncSvc : create_or_update_incident(node, check_result)
+    activate IncSvc
+    IncSvc -> DB : INSERT/UPDATE incident
+    DB --> IncSvc : incident
+    IncSvc --> Monitor : incident
+    deactivate IncSvc
+
+    opt Створено новий інцидент
+        Monitor -> Alert : send_alert(incident, admin_email)
+        activate Alert
+        Alert --> Monitor : notification_sent (True)
+        deactivate Alert
+    end
+
+    Monitor --> Scheduler : CheckResponse(status=OFFLINE/DEGRADED, incident=incident)
+end
+
+deactivate Monitor
+@enduml
