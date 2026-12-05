@@ -19,6 +19,10 @@ def validate_host(host: str) -> bool:
         ipaddress.IPv4Address(cleaned)
         return True
     except ValueError:
+        # Reject dotted-numeric strings (e.g., 999.168.0.1) or all-numeric TLDs
+        labels = cleaned.split(".")
+        if labels[-1].isdigit():
+            return False
         return bool(HOSTNAME_REGEX.match(cleaned))
 
 
