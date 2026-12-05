@@ -1,0 +1,40 @@
+name: CI – Автоматичне тестування NetPulse Monitor
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Run Unit Tests (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      # Крок 1: Клонуємо репозиторій
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Крок 2: Налаштовуємо Python та кешуємо pip-залежності
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Крок 3: Запуск unit-тестів (exit code != 0 при падінні)
+      - name: Run pytest unit tests
+        run: pytest -v --junitxml=test-results/junit.xml
+
+      # Крок 4: Збереження результатів тестування як artifact
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
