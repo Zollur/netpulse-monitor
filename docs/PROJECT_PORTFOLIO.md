@@ -3,11 +3,11 @@
 ## Команда
 | Учасник | Роль |
 |---------|------|
-| Здобувач(ка) ОП «Комп’ютерні системи та мережі» (`hopromakhovafitis23-cmyk`) | Project Lead / Full-Stack Developer / QA & DevOps Analyst |
+| Хоменко Олександр Петрович, група КМ-2305 (`Zollur`) | Project Lead / Full-Stack Developer / QA & DevOps Analyst |
 
 ## Репозиторій
-- GitHub: https://github.com/hopromakhovafitis23-cmyk/netpulse-monitor
-- CI Status: ![CI](https://github.com/hopromakhovafitis23-cmyk/netpulse-monitor/actions/workflows/ci.yml/badge.svg)
+- GitHub: https://github.com/Zollur/netpulse-monitor
+- CI Status: ![CI](https://github.com/Zollur/netpulse-monitor/actions/workflows/ci.yml/badge.svg)
 
 ## Артефакти за лабораторними роботами
 | ЛР | Тема | Документи / Артефакти | Посилання |

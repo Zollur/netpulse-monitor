@@ -1,6 +1,6 @@
 # NetPulse Monitor
 
-![CI](https://github.com/hopromakhovafitis23-cmyk/netpulse-monitor/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Zollur/netpulse-monitor/actions/workflows/ci.yml/badge.svg)
 
 Вебсистема моніторингу стану локальних комп'ютерних мереж, серверних вузлів та управління інцидентами SLA для навчальних лабораторій і малого бізнесу. Проєкт розроблено в межах наскрізного практикуму з дисципліни «Інженерія програмного забезпечення» (спеціальність F7 (123) Комп'ютерна інженерія, ЧДТУ).
 

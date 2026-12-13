@@ -27,8 +27,8 @@ jobs:
         run: pip install -r requirements.txt
 
       # Крок 3: Запуск unit-тестів (exit code != 0 при падінні)
-      - name: Run pytest unit tests
-        run: pytest -v --junitxml=test-results/junit.xml
+      - name: Run pytest unit tests with coverage
+        run: pytest -v --cov=netpulse --cov-report=term-missing --junitxml=test-results/junit.xml
 
       # Крок 4: Збереження результатів тестування як artifact
       - name: Upload test results
