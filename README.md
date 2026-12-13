@@ -22,3 +22,9 @@
 pip install -r requirements.txt
 pytest -v
 ```
+
+## Приклад розрахунку SLA-звіту
+```bash
+pytest -v --cov=netpulse --cov-report=term-missing
+```
+
